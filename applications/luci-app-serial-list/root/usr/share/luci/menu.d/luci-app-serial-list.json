@@ -1,0 +1,13 @@
+{
+	"admin/system/serial-list": {
+		"title": "Serial List",
+		"order": 70,
+		"action": {
+			"type": "view",
+			"path": "serial-list/list"
+		},
+		"depends": {
+			"acl": [ "luci-app-serial-list" ]
+		}
+	}
+}

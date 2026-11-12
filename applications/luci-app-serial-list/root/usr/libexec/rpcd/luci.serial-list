@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# rpcd plugin: ubus object "luci.serial-list"
+
+. /usr/share/libubox/jshn.sh
+. /usr/share/serial-list/scan.sh
+
+get_serial_info() {
+	# consume the request from stdin; "id" selects a single port (either
+	# the serial based or busid based binding key), omit for all ports
+	local id=''
+
+	read -r input
+	[ -n "$input" ] || input='{}'
+	if json_load "$input" >/dev/null 2>&1; then
+		json_get_var id 'id' >/dev/null 2>&1 || id=''
+		json_cleanup
+	fi
+
+	serial_list_info_json "$id"
+}
+
+case "$1" in
+	list)
+		json_init
+		json_add_object 'getSerialInfo'
+		json_add_string 'id' ''
+		json_close_object
+		json_dump
+		json_cleanup
+	;;
+	call)
+		case "$2" in
+			getSerialInfo)
+				get_serial_info
+			;;
+		esac
+	;;
+esac
