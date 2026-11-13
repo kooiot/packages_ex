@@ -7,7 +7,7 @@ LuCI 串口列表支持：枚举系统所有串口，并为串口创建持久的
 ## 配置文件
 
 映射关系保存在 `/etc/config/tty-alias`。本包**不附带默认配置文件**，
-可手动创建，或在 Web 界面（系统 -> Serial List）中添加映射。
+可手动创建，或在 Web 界面（系统 -> Serial Alias）中添加映射。
 
 每个映射是一个 `serial` section：
 

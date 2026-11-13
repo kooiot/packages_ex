@@ -32,7 +32,7 @@ return view.extend({
 		const infoMap = serials || {};
 
 		m = new form.Map('tty-alias',
-			_('Serial List Configuration'),
+			_('Serial Alias Configuration'),
 			_('Creates persistent /dev aliases for serial ports. Aliases are restored on boot and after USB hotplug events. Each mapping selects a binding id type: USB chip serial, USB bus id or UART device name. Mappings marked "locked" cannot be edited from the web UI; change them via uci or /etc/config/tty-alias.'));
 
 		s = m.section(form.GridSection, 'serial', '');

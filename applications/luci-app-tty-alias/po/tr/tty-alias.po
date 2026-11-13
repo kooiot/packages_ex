@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Serial Alias Configuration"
+msgstr ""
+
+msgid ""
+"Creates persistent /dev aliases for serial ports. Aliases are restored on "
+"boot and after USB hotplug events. Each mapping selects a binding id type: "
+"USB chip serial, USB bus id or UART device name. Mappings marked \"locked\" "
+"cannot be edited from the web UI; change them via uci or /etc/config/tty-"
+"alias."
+msgstr ""
+
+msgid "Add Serial Mapping"
+msgstr ""
+
+msgid "Alias"
+msgstr ""
+
+msgid "Serial Port"
+msgstr ""
+
+msgid "Device Path"
+msgstr ""
+
+msgid "Present"
+msgstr ""
+
+msgid "present"
+msgstr ""
+
+msgid "Locked"
+msgstr ""
+
+msgid "locked"
+msgstr ""
+
+msgid ""
+"This mapping is locked and cannot be modified from the web UI. Edit /etc/"
+"config/tty-alias manually to change it."
+msgstr ""
+
+msgid "ID Type"
+msgstr ""
+
+msgid ""
+"Selects the binding form of the stored id: the chip serial number, the USB "
+"bus id, or the device name itself for onboard UARTs."
+msgstr ""
+
+msgid "USB chip serial"
+msgstr ""
+
+msgid "USB bus id"
+msgstr ""
+
+msgid "UART device name"
+msgstr ""
+
+msgid "Port Details"
+msgstr ""
+
+msgid "Port Type"
+msgstr ""
+
+msgid "USB serial"
+msgstr ""
+
+msgid "UART"
+msgstr ""
+
+msgid "USB Bus"
+msgstr ""
+
+msgid "USB Serial"
+msgstr ""
+
+msgid "Vendor"
+msgstr ""
+
+msgid "Chip Model"
+msgstr ""
+
+msgid "USB VID/PID"
+msgstr ""
+
+msgid "Driver"
+msgstr ""
+
+msgid "Expecting a non-empty value"
+msgstr ""
+
+msgid ""
+"Must start with a letter and contain only letters, digits, \"_\", \".\" or "
+"\"-\""
+msgstr ""
+
+msgid "Must not conflict with an existing device name"
+msgstr ""
+
+msgid "Alias already used by another mapping"
+msgstr ""
+
+msgid "not present"
+msgstr ""
