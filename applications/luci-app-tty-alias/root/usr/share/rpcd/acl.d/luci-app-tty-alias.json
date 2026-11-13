@@ -4,7 +4,7 @@
 		"read": {
 			"uci": [ "tty-alias" ],
 			"ubus": {
-				"luci.tty-alias": [ "getSerialInfo" ]
+				"luci.tty-alias": [ "getSerialInfo", "getMappingInfo" ]
 			}
 		},
 		"write": {

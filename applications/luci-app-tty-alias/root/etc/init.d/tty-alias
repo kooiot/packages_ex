@@ -15,6 +15,7 @@ create_link() {
 	local alias="$1"
 	local id="$2"
 	local type="$3"
+	local overwrite="$4"
 
 	# validate alias: letter first, then [A-Za-z0-9_.-] only, no '/'
 	case "$alias" in
@@ -25,20 +26,26 @@ create_link() {
 		;;
 	esac
 
+	# "type" declares the binding form of the stored id; reject unknown
+	# or missing values up front so a mapping is never silently skipped
+	# (e.g. while the scan is still empty)
+	case "$type" in
+		usb_bus|usb_chip|uart) ;;
+		*)
+			logger -t tty-alias "mapping '$alias': invalid or missing type '$type', skipped"
+			return 1
+		;;
+	esac
+
 	# find the current device name for this id in the latest scan;
-	# "type" declares the binding form of the stored id, making the
-	# match unambiguous.  Only exact matches are accepted, so "id" is
-	# compared against the column selected by "type" exclusively
+	# only exact matches are accepted, so "id" is compared against the
+	# column selected by "type" exclusively
 	local devname='' s_devname s_id s_busid_id s_dev s_usb s_busid s_ifnum s_serial
 	while IFS="	" read -r s_devname s_id s_busid_id s_dev s_usb s_busid s_ifnum s_serial; do
 		[ -n "$s_devname" ] || continue
 		case "$type" in
 			usb_bus) [ "$s_busid_id" = "$id" ] || continue ;;
 			usb_chip|uart) [ "$s_id" = "$id" ] || continue ;;
-			*)
-				logger -t tty-alias "mapping '$alias': invalid type '$type', skipped"
-				return 1
-				;;
 		esac
 		devname="$s_devname"
 		break
@@ -46,17 +53,36 @@ create_link() {
 
 	if [ -z "$devname" ]; then
 		# device not present: drop the stale link, if we made one
+		logger -t tty-alias "mapping '$alias' -> '$id': device not present"
 		remove_link "$alias"
 		return 1
 	fi
 
-	# safety: never overwrite a real device node
+	# never clobber a real device node unless the mapping explicitly
+	# enables overwrite
 	if [ -e "/dev/$alias" ] && [ ! -L "/dev/$alias" ]; then
-		logger -t tty-alias "refusing /dev/$alias: exists and is not a symlink"
-		return 1
+		if [ "$overwrite" = "1" ]; then
+			logger -t tty-alias "removing existing node /dev/$alias (overwrite)"
+			rm -f "/dev/$alias" || {
+				logger -t tty-alias "failed to remove /dev/$alias"
+				return 1
+			}
+		else
+			logger -t tty-alias "refusing /dev/$alias: exists and is not a symlink"
+			return 1
+		fi
+	fi
+
+	# report links being re-pointed at another device
+	if [ -L "/dev/$alias" ]; then
+		local oldtarget
+		oldtarget="$(readlink "/dev/$alias" 2>/dev/null)"
+		[ "$oldtarget" = "$devname" ] || \
+			logger -t tty-alias "re-pointing /dev/$alias: '${oldtarget:-?}' -> '$devname'"
 	fi
 
 	if ln -sfn "$devname" "/dev/$alias"; then
+		logger -t tty-alias "mapped /dev/$alias -> /dev/$devname"
 		echo "$alias" >> "$STATE_FILE"
 	else
 		logger -t tty-alias "failed to create /dev/$alias -> $devname"
@@ -81,16 +107,17 @@ remove_link() {
 
 apply_section() {
 	local cfg="$1"
-	local alias id type
+	local alias id type overwrite
 
 	config_get alias "$cfg" 'name' ''
 	config_get id "$cfg" 'id' ''
 	config_get type "$cfg" 'type' ''
+	config_get overwrite "$cfg" 'overwrite' '0'
 
-	[ -n "$alias" ] || return 0
-	[ -n "$id" ] || return 0
+	[ -n "$alias" ] || { logger -t tty-alias "section '$cfg': missing name, skipped"; return 0; }
+	[ -n "$id" ] || { logger -t tty-alias "mapping '$alias': missing id, skipped"; return 0; }
 
-	create_link "$alias" "$id" "$type"
+	create_link "$alias" "$id" "$type" "$overwrite"
 }
 
 apply() {

@@ -16,20 +16,42 @@ const callSerialInfo = rpc.declare({
 	expect: { '': {} }
 });
 
+/* state of every configured alias mapping: array of
+ * { section, name, id, type, locked, status, dev, target } with
+ * status: ok / stale / missing / conflict / absent / invalid */
+const callMappingInfo = rpc.declare({
+	object: 'luci.tty-alias',
+	method: 'getMappingInfo',
+	expect: { '': {} }
+});
+
 return view.extend({
 	load() {
 		return Promise.all([
 			L.resolveDefault(callSerialInfo(null), {}),
+			L.resolveDefault(callMappingInfo(), {}),
 			uci.load('tty-alias')
 		]);
 	},
 
-	render([serials]) {
+	render([serials, mappingInfo]) {
 		let m, s, o;
 
 		/* byAny: any binding id form -> port entry of that port */
 		const byAny = {};
 		const infoMap = serials || {};
+
+		/* alias mapping state keyed by uci section id */
+		const statusMap = {};
+		const mappingList = (mappingInfo && mappingInfo.mappings) || [];
+		const failedMappings = [];
+
+		mappingList.forEach(function(mi) {
+			statusMap[mi.section] = mi;
+
+			if (mi.status != 'ok')
+				failedMappings.push(mi);
+		});
 
 		/* id type each mapping was opened for edit with; port switches
 		 * restore it whenever the selected port supports it */
@@ -349,6 +371,15 @@ return view.extend({
 			return form.ListValue.prototype.write.call(this, section_id, formval);
 		};
 
+		/* cfgvalue must return the raw stored value, not the default:
+		 * when "option type" is missing from the uci section, the
+		 * default fallback makes parse() consider the untouched widget
+		 * unchanged and skip write(), so the type would never be
+		 * persisted (the init script then rejects the mapping) */
+		typeOpt.cfgvalue = function(section_id) {
+			return uci.get('tty-alias', section_id, 'type');
+		};
+
 		const typeRender = typeOpt.renderWidget;
 
 		/* apply the supported-choices filtering at widget render time;
@@ -371,8 +402,13 @@ return view.extend({
 			return node;
 		};
 
-		/* block deletion of locked sections */
-		s.handleRemove = function(ev, section_id) {
+		/* block deletion of locked sections.  The argument order of
+		 * handleRemove differs between LuCI builds (upstream passes
+		 * (ev, section_id), some firmware (section_id, ev)), so pick
+		 * the string argument instead of relying on positions */
+		s.handleRemove = function(a, b) {
+			const section_id = (typeof a == 'string') ? a : b;
+
 			if (isLocked(section_id)) {
 				ui.addNotification(null,
 					E('p', _('This mapping is locked and cannot be modified from the web UI. Edit /etc/config/tty-alias manually to change it.')),
@@ -382,12 +418,73 @@ return view.extend({
 			return form.GridSection.prototype.handleRemove.apply(this, arguments);
 		};
 
-		o = s.option(form.DummyValue, '_devname', _('Device Path'));
+		/* do not even offer the delete button for locked rows;
+		 * handleRemove above stays as a guard against stale buttons */
+		const rowActionsRender = s.renderRowActions;
+		s.renderRowActions = function(section_id, more_title) {
+			const td = rowActionsRender.apply(this, arguments);
+
+			if (isLocked(section_id)) {
+				const del = td.querySelector('.cbi-button-remove');
+
+				if (del != null) {
+					del.setAttribute('disabled', 'disabled');
+					del.setAttribute('title',
+						_('This mapping is locked and cannot be modified from the web UI. Edit /etc/config/tty-alias manually to change it.'));
+				}
+			}
+
+			return td;
+		};
+
+		/* mapping state column replacing the plain device path: shows
+		 * whether /dev/<alias> exists and points at the mapped port */
+		o = s.option(form.Flag, 'overwrite', _('Overwrite existing node'));
+		o.modalonly = true;
+		o.rmempty = true;
+		o.default = false;
+		o.description = _('If /dev/<alias> already exists as a real device node, remove it and create the serial alias link anyway.');
+		protectLocked(o);
+
+		o = s.option(form.DummyValue, '_link', _('Mapping Status'));
 		o.modalonly = false;
-		o.cfgvalue = function(section_id) {
-			const id = uci.get('tty-alias', section_id, 'id');
-			const meta = id != null ? byAny[id] : null;
-			return (meta && meta.dev_name != null) ? meta.dev_name : '-';
+		o.textvalue = function(section_id) {
+			const mi = statusMap[section_id];
+
+			if (mi == null)
+				return E('span', { 'class': 'label label-warning' }, _('not applied'));
+
+			switch (mi.status) {
+				case 'ok':
+					return E('span', {
+						'class': 'label label-success',
+						'title': '/dev/%s -> /dev/%s'.format(mi.name, mi.dev)
+					}, 'OK');
+
+				case 'absent':
+					return E('span', {
+						'class': 'label label-warning',
+						'title': '/dev/%s'.format(mi.name)
+					}, _('not present'));
+
+				case 'stale':
+					return E('span', {
+						'class': 'label label-warning',
+						'title': '/dev/%s -> /dev/%s (%s)'.format(
+							mi.name, mi.target, mi.dev)
+					}, _('link outdated'));
+			}
+
+			const labels = {
+				'missing': _('not applied'),
+				'conflict': _('node conflict'),
+				'invalid': _('invalid config')
+			};
+
+			return E('span', {
+				'class': 'label label-danger',
+				'title': '/dev/%s'.format(mi.name)
+			}, labels[mi.status] || mi.status);
 		};
 
 		o = s.option(form.DummyValue, '_status', _('Present'));
@@ -525,6 +622,23 @@ return view.extend({
 
 			return buildInfoBox(section_id, val);
 		};
+
+		/* surface mappings that did not take effect on the device */
+		if (failedMappings.length > 0) {
+			const box = E('ul', { 'style': 'margin:0.2em 0 0 1.2em; padding:0' });
+
+			failedMappings.forEach(function(mi) {
+				box.appendChild(E('li', {}, '/dev/%s -> %s: %s'.format(
+					mi.name, mi.id || '-', mi.status)));
+			});
+
+			ui.addNotification(null,
+				E('p', {}, [
+					_('Some serial alias mappings are not active on the device:'),
+					box
+				]),
+				'warning');
+		}
 
 		return m.render();
 	}

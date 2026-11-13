@@ -2,6 +2,7 @@
 
 # rpcd plugin: ubus object "luci.tty-alias"
 
+. /lib/functions.sh
 . /usr/share/libubox/jshn.sh
 . /usr/share/tty-alias/scan.sh
 
@@ -20,11 +21,141 @@ get_serial_info() {
 	serial_list_info_json "$id"
 }
 
+# Report the state of every configured alias mapping, matching the same
+# rules as /etc/init.d/tty-alias create_link().  Output: array of
+# { section, name, id, type, locked, status, dev } objects with status:
+#   ok       - /dev/<name> is a symlink pointing at the mapped device
+#   stale    - symlink points at another device (mapping not re-applied)
+#   missing  - device present but no /dev/<name> link at all
+#   conflict - /dev/<name> exists and is not a symlink (replaceable
+#              when the mapping enables overwrite)
+#   absent   - mapped device not present (no link expected)
+#   invalid  - name, type or id unusable
+_MAP_SCAN_FILE=''
+
+map_find_dev() {
+	# sets globals _map_dev/_map_target for the given id+type and alias
+	local alias="$1" id="$2" type="$3"
+	local s_devname s_id s_busid_id s_dev s_usb s_busid s_ifnum s_serial
+
+	_map_dev=''
+	_map_target=''
+
+	case "$type" in
+		usb_bus|usb_chip|uart) ;;
+		*) return ;;
+	esac
+
+	while IFS="	" read -r s_devname s_id s_busid_id s_dev s_usb s_busid s_ifnum s_serial; do
+		[ -n "$s_devname" ] || continue
+		case "$type" in
+			usb_bus) [ "$s_busid_id" = "$id" ] || continue ;;
+			usb_chip|uart) [ "$s_id" = "$id" ] || continue ;;
+		esac
+		_map_dev="$s_devname"
+		break
+	done < "$_MAP_SCAN_FILE"
+
+	# empty id: nothing to compare against in the scan
+	[ -n "$id" ] || _map_dev=''
+
+	[ -z "$_map_dev" ] && return
+
+	if [ -e "/dev/$alias" ] && [ ! -L "/dev/$alias" ]; then
+		_map_target=''
+	elif [ -L "/dev/$alias" ]; then
+		_map_target="$(readlink "/dev/$alias" 2>/dev/null)"
+		_map_target="${_map_target##*/}"
+	fi
+}
+
+map_section() {
+	local cfg="$1"
+	local alias id type locked overwrite status target
+
+	config_get alias "$cfg" 'name' ''
+	config_get id "$cfg" 'id' ''
+	config_get type "$cfg" 'type' ''
+	config_get locked "$cfg" 'locked' '0'
+	config_get overwrite "$cfg" 'overwrite' '0'
+
+	status='ok'
+	target=''
+	_map_dev=''
+	_map_target=''
+
+	case "$alias" in
+		[A-Za-z][A-Za-z0-9_.-]*) ;;
+		*) status='invalid' ;;
+	esac
+
+	[ "$status" != 'ok' ] || case "$type" in
+		usb_bus|usb_chip|uart) ;;
+		*) status='invalid' ;;
+	esac
+
+	[ "$status" != 'ok' ] || [ -n "$id" ] || status='invalid'
+
+	if [ "$status" = 'ok' ]; then
+		map_find_dev "$alias" "$id" "$type"
+
+		if [ -z "$_map_dev" ]; then
+			status='absent'
+		elif [ -n "$_map_target" ]; then
+			if [ "$_map_target" = "$_map_dev" ]; then
+				target="$_map_dev"
+			else
+				status='stale'
+				target="$_map_target"
+			fi
+		elif [ -e "/dev/$alias" ]; then
+			# an existing real node is replaceable when overwrite is
+			# enabled: the next apply() removes it and creates the link
+			if [ "$overwrite" = '1' ]; then
+				status='ok'
+			else
+				status='conflict'
+			fi
+		else
+			status='missing'
+		fi
+	fi
+
+	json_add_object ''
+	json_add_string 'section' "$cfg"
+	json_add_string 'name' "$alias"
+	json_add_string 'id' "$id"
+	json_add_string 'type' "$type"
+	json_add_string 'locked' "$locked"
+	json_add_string 'status' "$status"
+	json_add_string 'dev' "$_map_dev"
+	json_add_string 'target' "$target"
+	json_close_object
+}
+
+get_mapping_info() {
+	_MAP_SCAN_FILE="$(mktemp /tmp/tty-alias-map.XXXXXX)" || exit 1
+	serial_list_scan > "$_MAP_SCAN_FILE"
+
+	json_init
+	json_add_array 'mappings'
+	config_load tty-alias
+	config_foreach map_section serial
+	json_close_array
+	json_dump
+	json_cleanup
+
+	rm -f "$_MAP_SCAN_FILE"
+	_MAP_SCAN_FILE=''
+}
+
 case "$1" in
 	list)
 		json_init
 		json_add_object 'getSerialInfo'
 		json_add_string 'id' ''
+		json_close_object
+		json_add_object 'getMappingInfo'
 		json_close_object
 		json_dump
 		json_cleanup
@@ -33,6 +164,9 @@ case "$1" in
 		case "$2" in
 			getSerialInfo)
 				get_serial_info
+			;;
+			getMappingInfo)
+				get_mapping_info
 			;;
 		esac
 	;;

@@ -144,3 +144,35 @@ msgstr ""
 #: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:324
 msgid "present"
 msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Mapping Status"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "not applied"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "link outdated"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "node conflict"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "invalid config"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Some serial alias mappings are not active on the device:"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Overwrite existing node"
+msgstr "0"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "If /dev/<alias> already exists as a real device node, remove it and create the serial alias link anyway."
+msgstr "0"

@@ -157,3 +157,35 @@ msgstr "不存在"
 #: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:324
 msgid "present"
 msgstr "存在"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Mapping Status"
+msgstr "映射状态"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "not applied"
+msgstr "未生效"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "link outdated"
+msgstr "链接已过期"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "node conflict"
+msgstr "节点冲突"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "invalid config"
+msgstr "无效配置"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Some serial alias mappings are not active on the device:"
+msgstr "部分串口别名映射未在设备上生效："
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "Overwrite existing node"
+msgstr "覆盖已有节点"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js
+msgid "If /dev/<alias> already exists as a real device node, remove it and create the serial alias link anyway."
+msgstr "当 /dev/<别名> 已存在为真实设备节点时，仍删除该节点并创建串口别名链接。"
