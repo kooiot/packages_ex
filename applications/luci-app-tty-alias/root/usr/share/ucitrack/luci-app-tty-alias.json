@@ -1,0 +1,4 @@
+{
+	"config": "tty-alias",
+	"init": "tty-alias"
+}

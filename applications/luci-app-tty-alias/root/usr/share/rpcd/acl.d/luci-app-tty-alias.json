@@ -1,0 +1,14 @@
+{
+	"luci-app-tty-alias": {
+		"description": "Grant access for luci-app-tty-alias",
+		"read": {
+			"uci": [ "tty-alias" ],
+			"ubus": {
+				"luci.tty-alias": [ "getSerialInfo" ]
+			}
+		},
+		"write": {
+			"uci": [ "tty-alias" ]
+		}
+	}
+}

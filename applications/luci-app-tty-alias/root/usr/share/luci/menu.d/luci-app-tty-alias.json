@@ -1,0 +1,13 @@
+{
+	"admin/system/tty-alias": {
+		"title": "Serial List",
+		"order": 70,
+		"action": {
+			"type": "view",
+			"path": "tty-alias/list"
+		},
+		"depends": {
+			"acl": [ "luci-app-tty-alias" ]
+		}
+	}
+}

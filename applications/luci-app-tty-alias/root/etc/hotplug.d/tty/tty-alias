@@ -1,0 +1,38 @@
+#!/bin/sh
+# React to serial port device events and re-apply the /dev/<alias> symlinks.
+# The device name filter reuses the same skip rules as the scan library
+# (pseudo terminals etc.), so any real tty event triggers a debounced reload.
+# The 2 second flock debounce collapses bursts (multi-port adapters,
+# boot coldplug storms) into a single reload.
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+[ "$ACTION" = 'add' -o "$ACTION" = 'remove' ] || exit 0
+
+# procd may pass DEVNAME; fall back to the tail of DEVPATH otherwise
+dev="${DEVNAME:-${DEVPATH##*/}}"
+
+. /usr/share/tty-alias/scan.sh
+
+if serial_list_is_skip "$dev"; then
+	exit 0
+fi
+
+logger -t tty-alias "hotplug $ACTION on '$dev', scheduling reload"
+
+RUN_DIR=/var/run/tty-alias
+mkdir -p "$RUN_DIR"
+
+# Take the lock non-blocking: if a debounce window is already running
+# another handler holds it and we can simply exit.
+exec 9>"$RUN_DIR/hotplug.lock"
+flock -n 9 || exit 0
+
+(
+	sleep 2
+	# release the debounce lock before reloading: the init script takes
+	# the same lock inside apply() (keeping it would deadlock)
+	exec 9>&-
+	/etc/init.d/tty-alias reload
+	logger -t tty-alias "hotplug reload finished"
+) &
