@@ -96,6 +96,10 @@ apply_section() {
 apply() {
 	local oldalias
 
+	# the LuCI view loads this config via uci/get, which fails with
+	# ubus code 4 while the file is missing; touch it proactively
+	[ -f /etc/config/tty-alias ] || touch /etc/config/tty-alias
+
 	mkdir -p "$RUN_DIR"
 
 	# serialize against concurrent apply() runs (boot, ucitrack reload,

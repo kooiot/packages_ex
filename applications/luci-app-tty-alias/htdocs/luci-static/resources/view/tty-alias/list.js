@@ -31,10 +31,13 @@ return view.extend({
 		const byAny = {};
 		const infoMap = serials || {};
 
+		/* id type each mapping was opened for edit with; port switches
+		 * restore it whenever the selected port supports it */
+		const initialTypes = {};
+
 		m = new form.Map('tty-alias',
 			_('Serial Alias Configuration'),
 			_('Creates persistent /dev aliases for serial ports. Aliases are restored on boot and after USB hotplug events. Each mapping selects a binding id type: USB chip serial, USB bus id or UART device name. Mappings marked "locked" cannot be edited from the web UI; change them via uci or /etc/config/tty-alias.'));
-
 		s = m.section(form.GridSection, 'serial', '');
 		s.anonymous = true;
 		s.addremove = true;
@@ -101,104 +104,6 @@ return view.extend({
 			return true;
 		};
 		protectLocked(o);
-
-		/* registered before the id option so its widget state is
-		 * available while the id option is written */
-		const typeLabels = {
-			'usb_chip': _('USB chip serial'),
-			'usb_bus': _('USB bus id'),
-			'uart': _('UART device name')
-		};
-
-		const typeOpt = s.option(form.ListValue, 'type', _('ID Type'));
-		typeOpt.rmempty = false;
-		typeOpt.default = 'usb_chip';
-		typeOpt.description = _('Selects the binding form of the stored id: the chip serial number, the USB bus id, or the device name itself for onboard UARTs.');
-		Object.keys(typeLabels).forEach(function(t) {
-			typeOpt.value(t, typeLabels[t]);
-		});
-
-		typeOpt.cfgvalue = function(section_id) {
-			return uci.get('tty-alias', section_id, 'type') || this.default;
-		};
-
-		typeOpt.textvalue = function(section_id) {
-			const v = this.cfgvalue(section_id);
-			return (v != null && typeLabels[v] != null) ? typeLabels[v] : (v || '-');
-		};
-		protectLocked(typeOpt);
-
-		/* the forced id type for a given port: USB without a chip
-		 * serial number can only bind by busid, onboard UARTs only by
-		 * device name; null when the port allows a free choice */
-		const forcedType = function(meta) {
-			if (meta == null)
-				return null;
-
-			if (meta.usb != 1)
-				return 'uart';
-
-			if (meta.busid_id != null && meta.busid_id == meta.id)
-				return 'usb_bus';
-
-			return null;
-		};
-
-		/* locate the id type widget of the given section; the grid
-		 * renders the option as text only, so the widget exists in
-		 * modal dialogs (and editable grid cells) exclusively */
-		const setTypeLock = function(section_id, meta) {
-			const frame = document.getElementById('cbid.tty-alias.%s.type'.format(section_id));
-
-			if (frame == null)
-				return;
-
-			const force = forcedType(meta);
-
-			if (force != null) {
-				const widget = dom.findClassInstance(frame);
-
-				if (widget != null && typeof widget.setValue == 'function')
-					widget.setValue(force);
-
-				frame.setAttribute('disabled', 'disabled');
-			}
-			else {
-				frame.removeAttribute('disabled');
-			}
-		};
-
-		/* keep the stored binding id in sync with the selected type:
-		 * the id option is not written when the port selection is
-		 * unchanged, so a type-only change would otherwise leave the
-		 * stored id in the other binding form */
-		const syncStoredId = function(section_id, wantType) {
-			const stored = uci.get('tty-alias', section_id, 'id');
-			const meta = stored != null ? byAny[stored] : null;
-
-			if (meta && meta.busid_id != null && meta.id != null && meta.id != meta.busid_id) {
-				const want = (wantType == 'usb_bus') ? meta.busid_id : meta.id;
-
-				if (stored != want)
-					uci.set('tty-alias', section_id, 'id', want);
-			}
-		};
-		typeOpt.write = function(section_id, formval) {
-			syncStoredId(section_id, formval);
-			return form.ListValue.prototype.write.call(this, section_id, formval);
-		};
-
-		const typeRender = typeOpt.renderWidget;
-
-		/* apply the forced read-only state at widget render time */
-		typeOpt.renderWidget = function(section_id, option_index) {
-			const node = typeRender.apply(this, arguments);
-			const stored = uci.get('tty-alias', section_id, 'id');
-
-			setTypeLock(section_id, stored != null ? byAny[stored] : null);
-
-			return node;
-		};
 
 		const idOpt = s.option(form.ListValue, 'id', _('Serial Port'));
 		idOpt.rmempty = false;
@@ -269,9 +174,12 @@ return view.extend({
 					dom.content(el, buildInfoBox(section_id, value));
 				});
 
-			/* lock the id type for ports that only support one binding
-			 * form (USB without chip serial, onboard UART) */
-			setTypeLock(section_id, value != null ? byAny[value] : null);
+			/* restrict the id type choices to the forms the selected
+			 * port supports; the type widget is already part of the
+			 * document here (the modal was inserted before the user
+			 * could interact), so locate it by element id */
+			setTypeLock(document.getElementById('cbid.tty-alias.%s.type'.format(section_id)),
+				value != null ? byAny[value] : null, section_id);
 		};
 		protectLocked(idOpt);
 
@@ -291,6 +199,176 @@ return view.extend({
 				return 'USB %s (%s)'.format(stored, meta.dev_name);
 
 			return (meta && meta.id != null) ? idLabel(meta) : (stored || '-');
+		};
+
+		const typeLabels = {
+			'usb_chip': _('USB chip serial'),
+			'usb_bus': _('USB bus id'),
+			'uart': _('UART device name')
+		};
+
+		const typeOpt = s.option(form.ListValue, 'type', _('ID Type'));
+		typeOpt.rmempty = false;
+		typeOpt.default = 'usb_chip';
+		typeOpt.description = _('Selects the binding form of the stored id: the chip serial number, the USB bus id, or the device name itself for onboard UARTs.');
+		Object.keys(typeLabels).forEach(function(t) {
+			typeOpt.value(t, typeLabels[t]);
+		});
+
+		typeOpt.cfgvalue = function(section_id) {
+			return uci.get('tty-alias', section_id, 'type') || this.default;
+		};
+
+		typeOpt.textvalue = function(section_id) {
+			const v = this.cfgvalue(section_id);
+			return (v != null && typeLabels[v] != null) ? typeLabels[v] : (v || '-');
+		};
+		protectLocked(typeOpt);
+
+		/* the id type forms a given port supports: onboard UARTs only
+		 * by device name, USB without a chip serial number by bus id
+		 * or device name, USB with a chip serial by all three forms;
+		 * all types apply when no port is selected yet */
+		const allowedTypes = function(meta) {
+			if (meta == null)
+				return Object.keys(typeLabels);
+
+			if (meta.usb != 1)
+				return [ 'uart' ];
+
+			if (meta.busid_id != null && meta.busid_id == meta.id)
+				return [ 'usb_bus', 'uart' ];
+
+			return Object.keys(typeLabels);
+		};
+
+		/* restrict the id type choices of the given widget node to the
+		 * ones the selected port actually supports.  Takes the widget
+		 * node directly: renderWidget() runs before the modal DOM is
+		 * inserted into the document, so lookups by element id would
+		 * silently fail there */
+		const setTypeLock = function(frame, meta, section_id) {
+			if (frame == null)
+				return;
+
+			const allowed = allowedTypes(meta);
+
+			/* the ListValue widget markup differs between LuCI builds:
+			 * upstream renders a cbi-dropdown (ul/li entries), the
+			 * vendor firmware a native select with option elements.
+			 * Both lists are rebuilt in the canonical typeLabels order
+			 * so the visible choice order never changes */
+			const ul = frame.querySelector('ul');
+			const sel = (ul == null) ? frame.querySelector('select') : null;
+
+			if (ul != null) {
+				const entries = {};
+
+				ul.querySelectorAll('li[data-value]').forEach(function(li) {
+					entries[li.getAttribute('data-value')] = li;
+					li.parentNode.removeChild(li);
+				});
+
+				let ref = ul.firstElementChild;
+
+				Object.keys(typeLabels).forEach(function(t) {
+					if (allowed.indexOf(t) == -1)
+						return;
+
+					const li = entries[t] ||
+						E('li', { 'data-value': t }, typeLabels[t]);
+
+					ul.insertBefore(li, ref);
+					ref = li.nextSibling;
+				});
+			}
+			else if (sel != null) {
+				while (sel.firstChild)
+					sel.removeChild(sel.firstChild);
+
+				Object.keys(typeLabels).forEach(function(t) {
+					if (allowed.indexOf(t) != -1)
+						sel.appendChild(
+							E('option', { 'value': t }, typeLabels[t]));
+				});
+			}
+
+			/* new mappings reset to the first supported choice on every
+			 * port switch; editing keeps the type the mapping was
+			 * opened with when the port supports it, else holds on to
+			 * the current choice if still valid */
+			const widget = dom.findClassInstance(frame);
+
+			if (widget != null && typeof widget.setValue == 'function') {
+				const orig = initialTypes[section_id];
+				const isNew = uci.get('tty-alias', section_id, 'id') == null;
+				let want;
+
+				if (isNew) {
+					want = allowed[0];
+				}
+				else if (orig != null && allowed.indexOf(orig) != -1) {
+					want = orig;
+				}
+				else {
+					const cur = widget.getValue();
+
+					want = (cur != null && cur != '' &&
+						allowed.indexOf(cur) != -1) ? cur : allowed[0];
+				}
+
+				widget.setValue(want);
+			}
+
+			/* single-choice ports cannot switch the type at all */
+			const widgetEl = (sel != null) ? sel : frame;
+
+			if (allowed.length == 1)
+				widgetEl.setAttribute('disabled', 'disabled');
+			else
+				widgetEl.removeAttribute('disabled');
+		};
+
+		/* keep the stored binding id in sync with the selected type:
+		 * the id option is not written when the port selection is
+		 * unchanged, so a type-only change would otherwise leave the
+		 * stored id in the other binding form */
+		const syncStoredId = function(section_id, wantType) {
+			const stored = uci.get('tty-alias', section_id, 'id');
+			const meta = stored != null ? byAny[stored] : null;
+
+			if (meta && meta.busid_id != null && meta.id != null && meta.id != meta.busid_id) {
+				const want = (wantType == 'usb_bus') ? meta.busid_id : meta.id;
+
+				if (stored != want)
+					uci.set('tty-alias', section_id, 'id', want);
+			}
+		};
+		typeOpt.write = function(section_id, formval) {
+			syncStoredId(section_id, formval);
+			return form.ListValue.prototype.write.call(this, section_id, formval);
+		};
+
+		const typeRender = typeOpt.renderWidget;
+
+		/* apply the supported-choices filtering at widget render time;
+		 * freshly added sections have no stored id yet, so fall back
+		 * to the serial port dropdown's default (first) choice */
+		typeOpt.renderWidget = function(section_id, option_index) {
+			const node = typeRender.apply(this, arguments);
+
+			initialTypes[section_id] = this.cfgvalue(section_id);
+
+			let val = uci.get('tty-alias', section_id, 'id');
+
+			if ((val == null || val == '') &&
+			    Array.isArray(idOpt.keylist) && idOpt.keylist.length > 0)
+				val = idOpt.keylist[0];
+
+			setTypeLock(node, (val != null && val != '') ? byAny[val] : null,
+				section_id);
+
+			return node;
 		};
 
 		/* block deletion of locked sections */
@@ -430,12 +508,20 @@ return view.extend({
 
 		/* modal dialog: the modal renders via renderWidget (not
 		 * textvalue) and the base DummyValue widget would print a
-		 * literal "null" since _info has no uci value */
+		 * literal "null" since _info has no uci value.  Start from the
+		 * stored id; the id option's onchange handler refreshes the box
+		 * while the user switches ports.  Do not look the id widget up
+		 * by element id here: a modal closed without saving leaves its
+		 * stale widget findable, which would show the discarded
+		 * selection instead of the stored one */
 		o.renderWidget = function(section_id) {
-			let val = idOpt.formvalue(section_id);
+			let val = idOpt.cfgvalue(section_id);
 
-			if (val == null || val == '')
-				val = idOpt.cfgvalue(section_id);
+			/* freshly added sections have no stored id: fall back to
+			 * the dropdown's default (first) choice */
+			if ((val == null || val == '') &&
+			    Array.isArray(idOpt.keylist) && idOpt.keylist.length > 0)
+				val = idOpt.keylist[0];
 
 			return buildInfoBox(section_id, val);
 		};

@@ -9,9 +9,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Serial Alias Configuration"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:43
+msgid "Add Serial Mapping"
 msgstr ""
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:83
+msgid "Alias"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:100
+msgid "Alias already used by another mapping"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:362
+msgid "Chip Model"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:38
 msgid ""
 "Creates persistent /dev aliases for serial ports. Aliases are restored on "
 "boot and after USB hotplug events. Each mapping selects a binding id type: "
@@ -20,95 +34,121 @@ msgid ""
 "alias."
 msgstr ""
 
-msgid "Add Serial Mapping"
-msgstr ""
-
-msgid "Alias"
-msgstr ""
-
-msgid "Serial Port"
-msgstr ""
-
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:309
 msgid "Device Path"
 msgstr ""
 
-msgid "Present"
-msgstr ""
-
-msgid "present"
-msgstr ""
-
-msgid "Locked"
-msgstr ""
-
-msgid "locked"
-msgstr ""
-
-msgid ""
-"This mapping is locked and cannot be modified from the web UI. Edit /etc/"
-"config/tty-alias manually to change it."
-msgstr ""
-
-msgid "ID Type"
-msgstr ""
-
-msgid ""
-"Selects the binding form of the stored id: the chip serial number, the USB "
-"bus id, or the device name itself for onboard UARTs."
-msgstr ""
-
-msgid "USB chip serial"
-msgstr ""
-
-msgid "USB bus id"
-msgstr ""
-
-msgid "UART device name"
-msgstr ""
-
-msgid "Port Details"
-msgstr ""
-
-msgid "Port Type"
-msgstr ""
-
-msgid "USB serial"
-msgstr ""
-
-msgid "UART"
-msgstr ""
-
-msgid "USB Bus"
-msgstr ""
-
-msgid "USB Serial"
-msgstr ""
-
-msgid "Vendor"
-msgstr ""
-
-msgid "Chip Model"
-msgstr ""
-
-msgid "USB VID/PID"
-msgstr ""
-
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:369
 msgid "Driver"
 msgstr ""
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:87
 msgid "Expecting a non-empty value"
 msgstr ""
 
+#: applications/luci-app-tty-alias/root/usr/share/rpcd/acl.d/luci-app-tty-alias.json:3
+msgid "Grant access for luci-app-tty-alias"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:115
+msgid "ID Type"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:329
+msgid "Locked"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:93
+msgid "Must not conflict with an existing device name"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:90
 msgid ""
 "Must start with a letter and contain only letters, digits, \"_\", \".\" or "
 "\"-\""
 msgstr ""
 
-msgid "Must not conflict with an existing device name"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:399
+msgid "Port Details"
 msgstr ""
 
-msgid "Alias already used by another mapping"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
+msgid "Port Type"
 msgstr ""
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:317
+msgid "Present"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:118
+msgid ""
+"Selects the binding form of the stored id: the chip serial number, the USB "
+"bus id, or the device name itself for onboard UARTs."
+msgstr ""
+
+#: applications/luci-app-tty-alias/root/usr/share/luci/menu.d/luci-app-tty-alias.json:3
+msgid "Serial Alias"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:37
+msgid "Serial Alias Configuration"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:205
+msgid "Serial Port"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:302
+msgid ""
+"This mapping is locked and cannot be modified from the web UI. Edit /etc/"
+"config/tty-alias manually to change it."
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
+msgid "UART"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:112
+msgid "UART device name"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:353
+msgid "USB Bus"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:356
+msgid "USB Serial"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:365
+msgid "USB VID/PID"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:111
+msgid "USB bus id"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:110
+msgid "USB chip serial"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
+msgid "USB serial"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:359
+msgid "Vendor"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:333
+msgid "locked"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:233
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:326
 msgid "not present"
+msgstr ""
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:324
+msgid "present"
 msgstr ""

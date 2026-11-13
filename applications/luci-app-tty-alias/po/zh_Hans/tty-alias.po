@@ -8,9 +8,23 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "Serial Alias Configuration"
-msgstr "串口别名配置"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:43
+msgid "Add Serial Mapping"
+msgstr "添加串口映射"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:83
+msgid "Alias"
+msgstr "别名"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:100
+msgid "Alias already used by another mapping"
+msgstr "别名已被其他映射使用"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:362
+msgid "Chip Model"
+msgstr "芯片型号"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:38
 msgid ""
 "Creates persistent /dev aliases for serial ports. Aliases are restored on "
 "boot and after USB hotplug events. Each mapping selects a binding id type: "
@@ -18,102 +32,128 @@ msgid ""
 "cannot be edited from the web UI; change them via uci or /etc/config/tty-"
 "alias."
 msgstr ""
-"为串口创建持久的 /dev 别名。别名会在开机和 USB 热插拔后自动恢复。每个映射选"
-"择一种绑定 id 类型：USB 芯片序列号、USB 总线 ID 或 UART 设备名。标记为"
-"“锁定”的映射不能在 Web 界面修改，只能通过 uci 命令或直接编辑 /etc/config/tty-"
-"alias 修改。"
+"为串口创建持久的 /dev 别名。别名会在开机和 USB 热插拔后自动恢复。每个映射选择"
+"一种绑定 id 类型：USB 芯片序列号、USB 总线 ID 或 UART 设备名。标记为“锁定”的"
+"映射不能在 Web 界面修改，只能通过 uci 命令或直接编辑 /etc/config/tty-alias 修"
+"改。"
 
-msgid "Add Serial Mapping"
-msgstr "添加串口映射"
-
-msgid "Alias"
-msgstr "别名"
-
-msgid "Serial Port"
-msgstr "串口"
-
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:309
 msgid "Device Path"
 msgstr "设备路径"
 
-msgid "Present"
-msgstr "存在"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:369
+msgid "Driver"
+msgstr "驱动"
 
-msgid "present"
-msgstr "存在"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:87
+msgid "Expecting a non-empty value"
+msgstr "不能为空"
 
-msgid "Locked"
-msgstr "已锁定"
-
-msgid "locked"
-msgstr "已锁定"
-
-msgid ""
-"This mapping is locked and cannot be modified from the web UI. Edit /etc/"
-"config/tty-alias manually to change it."
+#: applications/luci-app-tty-alias/root/usr/share/rpcd/acl.d/luci-app-tty-alias.json:3
+msgid "Grant access for luci-app-tty-alias"
 msgstr ""
-"此映射已锁定，不能在 Web 界面修改。请手动编辑 /etc/config/tty-alias 来更改。"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:115
 msgid "ID Type"
 msgstr "ID 类型"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:329
+msgid "Locked"
+msgstr "已锁定"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:93
+msgid "Must not conflict with an existing device name"
+msgstr "不能与已有设备名冲突"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:90
+msgid ""
+"Must start with a letter and contain only letters, digits, \"_\", \".\" or "
+"\"-\""
+msgstr "必须以字母开头，且只能包含字母、数字、“_”、“.”或“-”"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:399
+msgid "Port Details"
+msgstr "端口详情"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
+msgid "Port Type"
+msgstr "端口类型"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:317
+msgid "Present"
+msgstr "存在"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:118
 msgid ""
 "Selects the binding form of the stored id: the chip serial number, the USB "
 "bus id, or the device name itself for onboard UARTs."
 msgstr ""
 "选择存储 id 的绑定形式：USB 芯片序列号、USB 总线 ID，或板载 UART 的设备名。"
 
-msgid "USB chip serial"
-msgstr "USB 芯片序列号"
+#: applications/luci-app-tty-alias/root/usr/share/luci/menu.d/luci-app-tty-alias.json:3
+msgid "Serial Alias"
+msgstr "串口别名"
 
-msgid "USB bus id"
-msgstr "USB 总线 ID"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:37
+msgid "Serial Alias Configuration"
+msgstr "串口别名配置"
 
-msgid "UART device name"
-msgstr "UART 设备名"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:205
+msgid "Serial Port"
+msgstr "串口"
 
-msgid "Port Details"
-msgstr "端口详情"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:302
+msgid ""
+"This mapping is locked and cannot be modified from the web UI. Edit /etc/"
+"config/tty-alias manually to change it."
+msgstr ""
+"此映射已锁定，不能在 Web 界面修改。请手动编辑 /etc/config/tty-alias 来更改。"
 
-msgid "Port Type"
-msgstr "端口类型"
-
-msgid "USB serial"
-msgstr "USB 串口"
-
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
 msgid "UART"
 msgstr "UART"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:112
+msgid "UART device name"
+msgstr "UART 设备名"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:353
 msgid "USB Bus"
 msgstr "USB 总线"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:356
 msgid "USB Serial"
 msgstr "USB 序列号"
 
-msgid "Vendor"
-msgstr "厂家"
-
-msgid "Chip Model"
-msgstr "芯片型号"
-
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:365
 msgid "USB VID/PID"
 msgstr "USB VID/PID"
 
-msgid "Driver"
-msgstr "驱动"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:111
+msgid "USB bus id"
+msgstr "USB 总线 ID"
 
-msgid "Expecting a non-empty value"
-msgstr "不能为空"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:110
+msgid "USB chip serial"
+msgstr "USB 芯片序列号"
 
-msgid ""
-"Must start with a letter and contain only letters, digits, \"_\", \".\" or "
-"\"-\""
-msgstr "必须以字母开头，且只能包含字母、数字、“_”、“.”或“-”"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:349
+msgid "USB serial"
+msgstr "USB 串口"
 
-msgid "Must not conflict with an existing device name"
-msgstr "不能与已有设备名冲突"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:359
+msgid "Vendor"
+msgstr "厂家"
 
-msgid "Alias already used by another mapping"
-msgstr "别名已被其他映射使用"
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:333
+msgid "locked"
+msgstr "已锁定"
 
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:233
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:326
 msgid "not present"
 msgstr "不存在"
+
+#: applications/luci-app-tty-alias/htdocs/luci-static/resources/view/tty-alias/list.js:324
+msgid "present"
+msgstr "存在"
