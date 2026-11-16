@@ -201,8 +201,9 @@ else
 	O6=$(sms_tool -D -d $DEVICE at "AT+CREG=2")
 	O7=$(sms_tool -D -d $DEVICE at "AT+CREG?")
 	O8=$(sms_tool -D -d $DEVICE at "AT+CPIN?")
+	O9=$(sms_tool -D -d $DEVICE at "AT+CESQ")
 
-	O=$(echo "$O1\n$O2\n$O3\n$O4\n$O5\n$O6\n$O7\n$O8" | tr -d '\r')
+	O=$(echo -e "$O1\n$O2\n$O3\n$O4\n$O5\n$O6\n$O7\n$O8\n$O9" | tr -d '\r')
 fi
 
 # CSQ
@@ -279,6 +280,18 @@ fi
 T=$(echo "$O" | awk -F[,\ ] '/^\+CPIN:/ {print $0;exit}' | xargs)
 if [ -n "$T" ]; then
 	[ "$T" = "+CPIN: READY" ] || REG=$(echo "$T" | cut -f2 -d: | xargs)
+fi
+
+# If CSQ is invalid then using RSRP
+if [ -z "$CSQ" ] && [ "x$NO_SQUENTIAL_AT" = "x1" ]; then
+	NR5G_RSRQ=$(echo "$O" | awk -F[,:\ ] '/^\+CESQ/ {print $9}')
+	NR5G_RSRP=$(echo "$O" | awk -F[,:\ ] '/^\+CESQ/ {print $10}')
+	NR5G_SNR=$(echo "$O" | awk -F[,:\ ] '/^\+CESQ/ {print $11}')
+	if [ $NR5G_RSRP -le 126 -a $NR5G_RSRP -ge 0 ]; then
+		CSQ=$(($NR5G_RSRP * 32/128))
+		CSQ=`awk -v a=$CSQ 'BEGIN {print(int(a)==(a))?int(a):int(a)+1}'`
+		CSQ_PER=$(($CSQ * 100/31))
+	fi
 fi
 
 REGOK=0
