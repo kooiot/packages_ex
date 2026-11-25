@@ -1,0 +1,16 @@
+WIFI_INTERFACE="wwan_wifi"
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ "$INTERFACE" = "$WIFI_INTERFACE" ] || exit 0
+
+. /lib/functions.sh
+. /lib/mwan3/common.sh
+. /lib/mwan3/mwan3.sh
+
+LOG warn "WIFI is up, so flush marked conntrack"
+ 
+config_load mwan3
+mwan3_init
+mwan3_flush_marked_conntrack
+
+LOG warn "flush marked conntrack: $?"
