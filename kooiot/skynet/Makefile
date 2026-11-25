@@ -48,7 +48,7 @@ define Package/skynet
   TITLE:=Skynet
   URL:=https://github.com/srdgame/skynet
   DEPENDS:=+lua +zip +unzip +luci \
-		   +libopenssl +@OPENSSL_WITH_SM234 +@OPENSSL_ENGINE_BUILTIN \
+		   +libopenssl +@OPENSSL_WITH_NPN +@OPENSSL_WITH_SM234 +@OPENSSL_ENGINE_BUILTIN \
 		   +libcurl +zlib +libstdcpp
 endef
 
