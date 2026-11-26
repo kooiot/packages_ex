@@ -56,8 +56,8 @@ define Package/symlink
 		+tlink-utility \
 		+!(LINUX_5_4||LINUX_5_15||LINUX_6_1):libopenssl-v1 \
 		+(LINUX_5_4||LINUX_5_15||LINUX_6_1):libopenssl \
-		+(LINUX_5_4||LINUX_5_15||LINUX_6_1):@OPENSSL_WITH_SM234 \
-		+(LINUX_5_4||LINUX_5_15||LINUX_6_1):@OPENSSL_ENGINE_BUILTIN
+		+@(LINUX_5_4||LINUX_5_15||LINUX_6_1):OPENSSL_WITH_SM234 \
+		+@(LINUX_5_4||LINUX_5_15||LINUX_6_1):OPENSSL_ENGINE_BUILTIN
 endef
 
 define Package/symlink/description
