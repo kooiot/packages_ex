@@ -22,6 +22,7 @@ local function _network_ifstatus()
 	end
 	return network_ifstatus_cache
 end
+
 local function network_ifstatus(iface)
 	local status = _network_ifstatus()
 	for _, v in ipairs(status) do

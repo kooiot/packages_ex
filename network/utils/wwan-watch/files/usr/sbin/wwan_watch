@@ -249,7 +249,6 @@ local function repower_wwan_module(iface_name)
 end
 
 local cloud_last = os.time()
-local wwan_not_exits = true
 local wwan_ip_last_got = os.time()
 local wwan_reset_times = 0
 
@@ -342,17 +341,13 @@ local function check_wwan_status(iface_name)
 		if ipv6_addr and #ipv6_addr > 0 then
 			wwan_has_ip = true
 		end
-	end
-
-	--- If previously there is no wwan then just update the last ip got
-	if wwan_not_exits then
-		wwan_not_exits = false
-		wwan_ip_last_got = os.time()
+	else
+		echo_debug("wwan.get_wwan_status error: "..err);
 	end
 
 	--- If 4G got ip connected, then return
 	if wwan_has_ip then
-		--echo_debug(iface_name.." IP is ok!!!!")
+		echo_debug(iface_name.." IP is ok!!!!")
 		wwan_ip_last_got = os.time()
 		wwan_reset_times = 0
 
@@ -370,22 +365,23 @@ end
 local function watch_wwan_status()
 	local iface = wwan.get_wwan_iface()
 	if not iface then
-		-- wwan_not_exits = true
-		-- return
 		-- force to use wwan as the interface for checking the auto
 		echo_debug("WWAN Netowrk interface missing! Using WWAN for default checking...")
 		iface = 'wwan'
 	end
 
-	local wan_iface = util.ubus('network.interface', 'status', {interface=iface})
-	if wan_iface then
-		if not wan_iface.autostart and not wan_iface.errors then
+	local status = util.ubus('network.interface', 'status', {interface=iface})
+	if status then
+		if not status.autostart and not status.errors then
 			-- if wwan interface disabled
 			echo_debug("Netowrk interface "..iface.." disabled!!!")
-			wwan_not_exits = true
-			return
+		else
+			-- check wwan status
+			check_wwan_status(iface)
 		end
-		return check_wwan_status(iface)
+	else
+		-- iface status not found
+		echo_debug("Netowrk interface "..iface.." status not ready!!!")
 	end
 end
 
@@ -393,8 +389,19 @@ info_export('{}')
 os.execute('touch /tmp/sysinfo/cloud_status') --- make sure the file is there
 echo_log('Start wwan_watch services...')
 
+-- wait for 5 seconds to make sure lte initialized
+nixio.nanosleep(5) -- 5 seconds
+
+local first_loop = true
 while true do
 	local info, info_str = exec_json('3ginfo json')
+
+	if first_loop then
+		cloud_last = os.time()
+		wwan_ip_last_got = os.time()
+		first_loop = false
+	end
+
 	if info then
 		info_export(info_str)
 		led_control(info)
